@@ -1,0 +1,32 @@
+- name: Install Docker and Compose
+  ansible.builtin.apt:
+    name: [docker.io, docker-compose-v2]
+    state: present
+    lock_timeout: 300
+- name: Start Docker
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true
+- name: Create the application folder
+  ansible.builtin.file:
+    path: /opt/lab/html
+    state: directory
+    mode: "0755"
+- name: Publish the landing page
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /opt/lab/html/index.html
+    mode: "0644"
+- name: Write the Compose file
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: /opt/lab/compose.yml
+    mode: "0644"
+  notify: Recreate landing page
+- name: Run the Compose service
+  ansible.builtin.command: docker compose up -d
+  args:
+    chdir: /opt/lab
+  register: up
+  changed_when: "'Started' in up.stderr or 'Created' in up.stderr"

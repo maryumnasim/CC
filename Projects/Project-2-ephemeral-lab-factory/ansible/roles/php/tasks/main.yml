@@ -1,0 +1,22 @@
+- name: Install Nginx and PHP-FPM
+  ansible.builtin.apt:
+    name: [nginx, php-fpm]
+    state: present
+    lock_timeout: 300
+- name: Publish the landing page
+  ansible.builtin.template:
+    src: index.php.j2
+    dest: /var/www/html/index.php
+    mode: "0644"
+- name: Configure the PHP site
+  ansible.builtin.template:
+    src: site.conf.j2
+    dest: /etc/nginx/sites-available/default
+    mode: "0644"
+  notify: Reload nginx
+- name: Start services
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop: [php8.3-fpm, nginx]

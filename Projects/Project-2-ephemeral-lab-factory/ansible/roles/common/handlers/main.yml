@@ -1,0 +1,3 @@
+- name: Record package change
+  ansible.builtin.debug:
+    msg: Base packages changed

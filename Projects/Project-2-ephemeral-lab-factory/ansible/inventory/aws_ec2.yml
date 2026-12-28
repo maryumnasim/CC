@@ -1,0 +1,20 @@
+plugin: amazon.aws.aws_ec2
+regions:
+  - ap-southeast-1
+filters:
+  tag:Project: ephemeral-lab-factory
+  tag:Owner: "{{ lookup('env', 'LAB_OWNER') }}"
+  tag:Environment: "{{ lookup('env', 'LAB_ENV') }}"
+  instance-state-name: running
+hostnames:
+  - tag:Name
+strict: true
+compose:
+  lab_tags: ec2_tags | default(tags)
+  ansible_host: public_ip_address
+  ansible_user: "'ubuntu'"
+keyed_groups:
+  - key: lab_tags.Profile
+    prefix: profile
+  - key: lab_tags.Environment
+    prefix: env

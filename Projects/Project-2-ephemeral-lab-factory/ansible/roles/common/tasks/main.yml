@@ -1,0 +1,17 @@
+- name: Wait for cloud-init
+  ansible.builtin.command: cloud-init status --wait
+  register: ci
+  changed_when: false
+  failed_when: ci.rc not in [0, 2]
+- name: Refresh the package cache
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+    lock_timeout: 300
+  changed_when: false
+- name: Install base packages
+  ansible.builtin.apt:
+    name: curl
+    state: present
+    lock_timeout: 300
+  notify: Record package change
