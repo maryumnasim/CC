@@ -1,0 +1,27 @@
+- name: Configure the requested lab
+  hosts: all
+  gather_facts: false
+  become: true
+  vars:
+    lab_ports: { web: 80, php: 8080, devops: 8081 }
+  pre_tasks:
+    - name: Reject hosts without the mandatory tags
+      ansible.builtin.assert:
+        that:
+          - lab_tags.Owner is defined
+          - lab_tags.Environment is defined
+          - lab_tags.Profile is defined
+          - lab_tags.ExpiresAt is defined
+          - lab_tags.Profile in lab_ports
+      become: false
+    - name: Wait for SSH
+      ansible.builtin.wait_for_connection:
+        timeout: 300
+    - name: Gather facts
+      ansible.builtin.setup:
+  roles:
+    - common
+  tasks:
+    - name: Apply the profile role
+      ansible.builtin.include_role:
+        name: "{{ lab_tags.Profile }}"

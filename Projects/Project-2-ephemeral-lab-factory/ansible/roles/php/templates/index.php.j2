@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+<head><title>{{ lab_tags.Owner }}-{{ lab_tags.Environment }}</title></head>
+<body>
+  <h1>Lab {{ lab_tags.Owner }}-{{ lab_tags.Environment }}</h1>
+  <p>Owner: {{ lab_tags.Owner }}</p>
+  <p>Environment: {{ lab_tags.Environment }}</p>
+  <p>Profile: {{ lab_tags.Profile }}</p>
+  <p>ExpiresAt: {{ lab_tags.ExpiresAt }}</p>
+  <p>Hostname: <?= htmlspecialchars(gethostname()) ?></p>
+  <p>Instance ID: {{ instance_id }}</p>
+</body>
+</html>
